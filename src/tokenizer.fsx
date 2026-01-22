@@ -22,3 +22,24 @@ let rec tokenizeLine (tokenizer: FSharpLineTokenizer) state =
 
 tokenizeLine tokenizer FSharpTokenizerLexState.Initial
 
+let lines = """
+  // Hello world
+  let hello() =
+     printfn "Hello world!" """.Split('\r','\n')
+
+/// Print token names for multiple lines of code
+[<TailCall>]
+let rec tokenizeLines state count lines = 
+  match lines with
+  | line::lines ->
+      // Create tokenizer & tokenize single line
+      printfn "\nLine %d" count
+      let tokenizer = sourceTok.CreateLineTokenizer line
+      let state = tokenizeLine tokenizer state
+      // Tokenize the rest using new state
+      tokenizeLines state (count+1) lines
+  | [] -> ()
+
+lines
+|> List.ofSeq
+|> tokenizeLines FSharpTokenizerLexState.Initial 1
